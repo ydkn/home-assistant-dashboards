@@ -75,7 +75,7 @@ export const TABS = [
   { id: "kamers", label: t("Rooms"), sub: t("which ones and in which order"), icon: "mdi:floor-plan" },
   { id: "startpagina", label: t("Home page"), sub: t("sensors, weather, scenes, media"), icon: "mdi:home-outline" },
   { id: "acties", label: t("Quick actions"), sub: t("buttons under the greeting"), icon: "mdi:flash-outline" },
-  { id: "meldingen", label: t("Motion & doorbell"), sub: t("motion bar, camera pop-up"), icon: "mdi:motion-sensor" },
+  { id: "meldingen", label: t("Motion & doorbell"), sub: t("motion sensors, camera pop-up"), icon: "mdi:motion-sensor" },
   { id: "agenda", label: t("Calendar & waste"), sub: t("calendars and collection days"), icon: "mdi:calendar-blank-outline" },
   { id: "energie", label: t("Energy"), sub: t("power, consumption, gas"), icon: "mdi:lightning-bolt-outline" },
   { id: "templates", label: t("Template cards"), sub: t("custom cards with Jinja"), icon: "mdi:code-braces" },
@@ -118,7 +118,6 @@ export function renderSettings(p) {
         <div class="f"><span>${t("Export")}<small>${t("download all settings as JSON")}</small></span><button @click=${() => p.exportSettings()}>${t("Download")}</button></div>
         <div class="f"><span>${t("Import")}<small>${t("an export or an old config.json; merged with what is already there")}</small></span><input type="file" accept="application/json,.json" @change=${e => { if (e.target.files[0]) p.importSettings(e.target.files[0]); e.target.value = ""; }}></div>`)}
       ${sec(t("Appearance"), "", html`
-        ${field(t("Title"), text(d.title, v => set("title", v), t("Home") + "."), t("top left in the navigation"))}
         ${field(t("Navigation"), html`<select @change=${e => set("navMode", e.target.value || undefined)}><option value="" ?selected=${d.navMode !== "floors"}>${t("per room")}</option><option value="floors" ?selected=${d.navMode === "floors"}>${t("per floor, rooms in a dropdown")}</option></select>`, Object.keys(p.hass.floors || {}).length ? t("floors come from Home Assistant (Settings › Areas)") : t("no floors in Home Assistant yet: create them under Settings › Areas"))}
         ${field(t("Bar on phones"), pills([{ v: "", l: t("at the bottom") }, { v: "top", l: t("at the top") }], d.phoneNav, "", v => set("phoneNav", v)), t("bottom: home, rooms, two shortcuts and more; top: menu and search buttons in the top bar as in 3.0"))}
         ${d.phoneNav !== "top" ? [0, 1].map(i => field(t("Shortcut {n}", { n: i + 1 }), html`<select @change=${e => { const cur = d.bottomTabs || ["sensoren", "energie"]; const next = [...cur]; next[i] = e.target.value; set("bottomTabs", next); }}><option value="" ?selected=${(d.bottomTabs || ["sensoren", "energie"])[i] === ""}>${t("none")}</option>${Object.entries(PAGES).map(([k, v]) => html`<option value=${k} ?selected=${(d.bottomTabs || ["sensoren", "energie"])[i] === k}>${t(v.label)}</option>`)}</select>`, i === 0 ? t("pages in the bottom bar, next to the rooms") : "")) : nothing}
@@ -172,7 +171,7 @@ export function renderSettings(p) {
       <button class="add" @click=${() => setHome("quick", [...quick, { label: "", type: "scene" }])}>${t("+ quick action")}</button>`),
 
     meldingen: html`
-      ${sec(t("Motion bar"), t("which sensors show the bar at the bottom"), html`${motion.length ? chips(motion, d.home?.bannerSensors || null, motion.map(m => m.entity_id), l => setHome("bannerSensors", l), s => html`<small style="opacity:.6"> · ${s.room.name}</small>`) : html`<small>${t("No motion sensors in the rooms")}</small>`}`)}
+      ${sec(t("Motion sensors"), t("which sensors count as motion in a room"), html`${motion.length ? chips(motion, d.home?.bannerSensors || null, motion.map(m => m.entity_id), l => setHome("bannerSensors", l), s => html`<small style="opacity:.6"> · ${s.room.name}</small>`) : html`<small>${t("No motion sensors in the rooms")}</small>`}`)}
       ${sec(t("Doorbell / camera pop-up"), t("opens the camera when a sensor fires"), html`
         ${field(t("Camera"), select(hass, "camera", d.home?.doorbell?.camera, v => setBell("camera", v), { empty: t("off") }))}
         ${field(t("Seconds"), number(d.home?.doorbell?.seconds ?? 30, v => setBell("seconds", v)), t("then the pop-up closes by itself"))}

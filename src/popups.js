@@ -379,8 +379,7 @@ export function renderPopup(p, pop) {
       const goStep = s => p.openPopup({ ...pop, draft: d, step: s });
       const areas = Object.values(hass.areas || {}).sort((a, b) => a.name.localeCompare(b.name, locale()));
       const steps = [
-        { title: t("Welcome"), body: html`<div class="sub">${t("Four steps and the panel is ready. Everything can be changed later under HaCasa settings.")}</div><div class="form">
-            ${field(t("Title"), text(d.title, v => upd({ title: v || undefined }), t("Home") + "."), t("top left in the navigation"))}</div>` },
+        { title: t("Welcome"), body: html`<div class="sub">${t("Four steps and the panel is ready. Everything can be changed later under HaCasa settings.")}</div><div class="form"></div>` },
         { title: t("Rooms"), body: html`<div class="sub">${t("Choose the areas that become rooms in the navigation. Change the order later under Rooms.")}</div>
             <div class="chips">${areas.map(a => { const on = d.rooms.includes(a.area_id); return html`<button class=${on ? "on" : ""} @click=${() => upd({ rooms: on ? d.rooms.filter(x => x !== a.area_id) : [...d.rooms, a.area_id] })}>${a.name}</button>`; })}</div>
             ${!areas.length ? html`<div class="sub" style="margin-top:12px">${t("No areas found. Create areas in Home Assistant first and assign devices.")}</div>` : nothing}` },

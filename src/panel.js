@@ -1,6 +1,6 @@
 // HaCasa Nova: a Home Assistant custom panel (panel_custom) that builds a home view and one
 // page per area, straight from the area/device/entity registries.
-import { t, locale, setLocale, inText, timeOpts } from "./i18n.js";
+import { t, locale, setLocale, timeOpts } from "./i18n.js";
 import { LitElement, html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { keyed } from "lit/directives/keyed.js";
@@ -30,8 +30,6 @@ import { ghost, tw, afterRender, setMotion } from "./motion.js";
 const emph = text => { const parts = String(text ?? "").split(/(\d+(?:[.,:]\d+)?(?:\s?(?:%|kWh|W|kW|°C?|min|uur|u|×))?)/g); return parts.map((x, i) => i % 2 ? html`<b>${x}</b>` : x); };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** "Thuis." -> Thuis + an accent dot; any other title stays as it is */
-const brandTitle = s => html`<span class="bt">${s}</span>`;
 
 const eventWhenShort = ev => ev.allDay ? t("all day") : ev.start.toLocaleTimeString(locale(), timeOpts({ hour: "2-digit", minute: "2-digit" }));
 const BUILD = Math.floor(Date.now() / 3600000).toString(36);   // changes every hour: replaced photos show up after a reload
@@ -195,8 +193,26 @@ class HacasaNova extends LitElement {
   }
 
   updated() {
+    this.fitCards();
     if (this._viewSwitch) { this._viewSwitch = false; requestAnimationFrame(() => { this.style.transform = "translateZ(0)"; requestAnimationFrame(() => { this.style.transform = ""; }); }); }
     afterRender(this);
+  }
+
+  /** desktop: shrink the cards (via --u) when two rows don't fit between the title and the bottom edge */
+  fitCards() {
+    this.classList.toggle("editing", !!this.edit);
+    const root = this.renderRoot, title = root.querySelector(".title"), strip = root.querySelector(".strip");
+    let u = null;
+    if (title && strip && !matchMedia("(max-width:900px)").matches) {
+      const host = this.getBoundingClientRect(), tools = root.querySelector(".etools");
+      const top = title.getBoundingClientRect().bottom - host.top + 24 + (tools ? tools.offsetHeight + 12 : 0);
+      const rows = host.height - parseFloat(getComputedStyle(strip).bottom) - top - 12 - 6;   // minus the strip's padding and the row gap
+      const base = Math.min(1.25, Math.max(1, Math.min(innerWidth * .0007, innerHeight * .0012)));   // the --u of styles.js
+      u = Math.round(Math.max(.6, Math.min(base, rows / 400)) * 100) / 100;
+    }
+    if (u === this._u) return;
+    this._u = u;
+    if (u == null) this.style.removeProperty("--u"); else this.style.setProperty("--u", u + "px");
   }
 
   /* ---------- actions ---------- */
@@ -492,11 +508,10 @@ class HacasaNova extends LitElement {
       ${this._prevBg ? html`<div class="bg out" style="--bg:url(&quot;${this._prevBg}&quot;)"></div>` : nothing}
       ${keyed(bg || "plain", isPage ? html`<div class="bg plain"></div>` : html`<div class=${classMap({ bg: true, grad: !this.bgOk(bg) })} style=${this.bgStyle(bg, room?.slug)}></div>`)}
       <nav class=${classMap({ nav: true, open: this.drawer, srch: !!this.searchOpen, topnav: this.config.phoneNav === "top" })}>
-        <a class="logo" @click=${() => this.go(null)}><span class="mark"><img class="ico logo" src=${icon("hacasa")} alt="HaCasa"></span>${brandTitle(this.config.title || t("Home") + ".")}</a>
+        <a class="logo" title=${t("Home")} @click=${() => this.go(null)}><span class="mark"><img class="ico logo" src=${icon("hacasa")} alt="HaCasa"></span></a>
         ${this.renderLinks(room, isPage)}
-        ${h.persons.length ? html`<div class="people pill" title=${t("Who is home")} @click=${() => this.openPopup({ type: "people" })}><ha-icon icon="mdi:account-group-outline"></ha-icon><span class="pc">${h.home}<small>/${h.persons.length}</small></span></div>` : nothing}
         ${alarm ? html`<div class=${classMap({ alarm: true, pill: true, armed, [alarmCls]: true })} @click=${() => this.openPopup({ type: "security" })}><ha-icon icon=${alarm.state === "triggered" ? "mdi:shield-alert" : alarm.state === "arming" || alarm.state === "pending" ? "mdi:shield-sync" : armed ? "mdi:shield-home" : "mdi:shield-home-outline"}></ha-icon><span class="al">${alarmLbl}</span><i></i></div>` : html`<span></span>`}
-        <div class="time"><b>${this.now}</b></div>
+        <div class="time"><small>${new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</small><b>${this.now}</b></div>
         ${phone && this.config.phoneNav === "top" ? html`
           <button class=${classMap({ sbtn: true, on: !!this.searchOpen })} title=${t("Search")} @click=${() => { this.searchOpen = !this.searchOpen; if (!this.searchOpen) this.search = ""; this.drawer = false; }}><img src=${icon(this.searchOpen ? "close" : "search")} alt=""></button>
           <button class="menu" title=${t("Menu")} @click=${() => { this.drawer = !this.drawer; this.navFloor = this.drawer ? this.floorOf(room) : null; }}><img src=${icon(this.drawer ? "close" : "menu")} alt="menu"></button>
@@ -592,7 +607,7 @@ class HacasaNova extends LitElement {
     const line = [hi != null && lo != null ? `H ${Math.round(hi)}° · L ${Math.round(lo)}°` : "", a.wind_speed != null ? t("Wind {n}", { n: `${Math.round(a.wind_speed)} ${a.wind_speed_unit || t("km/h")}` }) : ""].filter(Boolean).join(" · ");
     const th = num(tomorrow?.temperature), tl = num(tomorrow?.templow);
     return html`<div class=${classMap({ wx: true, wxm: !!this.config.home?.wxMobile })} @click=${ev => { ev.stopPropagation(); this.openPopup({ type: "weather" }); }}>
-      <div class="big">${wxIcon(w.state, 58)}<div class="t">${tw(String(Math.round(num(a.temperature) ?? 0)))}<sup>°</sup></div></div>
+      <div class="big">${wxIcon(w.state, 46)}<div class="t">${tw(String(Math.round(num(a.temperature) ?? 0)))}<sup>°</sup></div></div>
       <div class="cnd">${condText(w.state)}${wxExpect(this) ? html`<i class="dt"></i>${wxExpect(this)}` : nothing}</div>
       ${line ? html`<div class="hl">${line}</div>` : nothing}
       ${hours.length || tomorrow ? html`<div class="wbar">${hours.map(f => html`<div>${t("{h}:00", { h: new Date(f.datetime).getHours() })}${wxIcon(f.condition, 24)}<b>${Math.round(num(f.temperature) ?? 0)}°</b></div>`)}
@@ -618,8 +633,7 @@ class HacasaNova extends LitElement {
       ${editing ? editTools(this, "home") : nothing}
       <div class="strip" @pointerdown=${this._stripDown} @wheel=${this._stripWheel} @scroll=${this._stripScroll}>${cards}</div>${this.stripFades()}
       ${!cards.length ? html`<div class="empty">${t("No cards: assign entities to areas in Home Assistant.")}</div>` : nothing}
-      ${editing ? editBar(this, "home") : nothing}
-      <div class=${classMap({ banner: true, show: h.motion.length > 0 && !editing })}><img class="ico" src=${icon("motion")} alt="">${t("Motion in {rooms}", { rooms: h.motion.map(r => inText(r.name)).join(", ") })}</div>`;
+      ${editing ? editBar(this, "home") : nothing}`;
   }
 
   /** every card of a room as { key, label, tpl } (key = entity/device id or a fixed name) */
@@ -704,8 +718,7 @@ class HacasaNova extends LitElement {
       ${editing ? editTools(this, r.id) : nothing}
       <div class="strip" @pointerdown=${this._stripDown} @wheel=${this._stripWheel} @scroll=${this._stripScroll}>${cards}</div>${this.stripFades()}
       ${!cards.length ? html`<div class="empty">${t("No devices in this room.")}</div>` : nothing}
-      ${editing ? editBar(this, r.id) : nothing}
-      <div class=${classMap({ banner: true, show: r.motionOn && !editing })}><img class="ico" src=${icon("motion")} alt="">${t("Motion in the {room}", { room: inText(r.name) })}</div>`;
+      ${editing ? editBar(this, r.id) : nothing}`;
   }
 }
 

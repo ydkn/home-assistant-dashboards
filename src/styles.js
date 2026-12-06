@@ -20,7 +20,7 @@ export const styles = css`
     --fg:#fff; --fg-2:rgba(255,255,255,.78); --fg-3:rgba(255,255,255,.55);
     --card:rgba(255,255,255,.10); --card-on:rgba(255,255,255,.34);
     --line:rgba(255,255,255,.14); --line-on:rgba(255,255,255,.38); --accent:#f2b63a;
-    --pad:8vw; --u:clamp(1px, min(.07vw, .12vh), 1.25px); --card-h:calc(200 * var(--u)); --card-w:calc(var(--card-h) * 1.6); --card-gap:6px;
+    --pad:40px; --sb:var(--pad); --u:clamp(1px, min(.07vw, .12vh), 1.25px); --card-h:calc(200 * var(--u)); --card-w:calc(var(--card-h) * 1.6); --card-gap:6px;
     --r:8px; --r-sm:6px; --ease:cubic-bezier(.2,.7,.2,1);
     --font:"Hanken Grotesk",Roboto,system-ui,sans-serif;
     display:block;height:100vh;overflow:hidden;position:relative;
@@ -57,24 +57,23 @@ export const styles = css`
   .nav>*{height:46px;display:flex;align-items:center}
   .brand{gap:10px}
   .logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;letter-spacing:-.4px;cursor:pointer;white-space:nowrap;min-width:0}
-  .logo .bt{overflow:hidden;text-overflow:ellipsis;min-width:0}
   .logo .mark{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:grid;place-items:center;border:1px solid var(--line);flex:none}
   .logo .mark img.ico{width:22px;height:22px}
   .ham{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);backdrop-filter:blur(16px);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
   .ham ha-icon{--mdc-icon-size:20px}
   .pill{border-radius:999px;background:rgba(255,255,255,.10);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 10px 30px rgba(0,0,0,.18)}
-  .links{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;gap:2px;padding:4px;max-width:calc(100% - 560px);overflow:auto;scrollbar-width:none}
+  .links{flex:1 1 auto;min-width:0;display:flex;gap:2px;padding:4px;overflow:auto;scrollbar-width:none}   /* fills the bar from the home button to the pills on the right */
   .links a{font-size:clamp(12px,1vw,14px);white-space:nowrap;font-weight:600;padding:0 clamp(8px,.85vw,14px);height:36px;display:flex;align-items:center;border-radius:999px;color:var(--fg-2);cursor:pointer;transition:background .2s,color .2s}
   .links a:hover{background:rgba(255,255,255,.08);color:#fff}
   .links a.active{background:rgba(255,255,255,.26);color:#fff;font-weight:700}
-  .links .sep{width:1px;height:20px;background:var(--line);align-self:center;margin:0 4px 0 8px;flex:none}
+  .links .sep{width:1px;height:20px;background:var(--line);align-self:center;margin:0 4px 0 auto;flex:none}   /* search sits at the right end */
   .links a.search{width:38px;padding:0;justify-content:center;flex:none}
   .links a.search img.ico{width:16px;height:16px}
-  .links.srch{padding:0;overflow:visible;width:min(560px,calc(100% - 560px));display:block}
+  .links.srch{padding:0;overflow:visible;display:block}
   .links.srch .searchbar{position:static;transform:none;width:100%;animation:none}
   /* floor navigation: one pill per floor, rooms in a dropdown (hover on desktop, tap on touch) */
   /* the pill glass sits on ::before so the dropdown (a child) is not inside a backdrop-filter and can blur on its own; z-index lifts it over the search bar */
-  .links.floors{overflow:visible;position:absolute;z-index:7;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;box-shadow:none}
+  .links.floors{overflow:visible;position:relative;z-index:7;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;box-shadow:none}
   .links.floors::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.10);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 10px 30px rgba(0,0,0,.18);z-index:-1}
   .links .fl{position:relative;display:flex;align-items:center}
   .links .fl>a{gap:6px}
@@ -90,10 +89,6 @@ export const styles = css`
   @media (hover:hover) and (min-width:901px){ .links .fl:hover .dd{display:flex} .links .fl:hover>a ha-icon{transform:rotate(180deg)} }
   @media (max-width:1700px){ .links a{padding:0 clamp(6px,.75vw,12px)} .nav{--navgap:clamp(8px,1.1vw,14px)} }
   @media (max-width:1200px){ .links a{padding:0 clamp(6px,.8vw,12px);font-size:clamp(11px,1vw,13px)} .nav{--navgap:clamp(8px,1.2vw,14px)} }
-  .people{display:inline-flex;align-items:center;gap:7px;padding:0 14px 0 12px;cursor:pointer;font-size:14px;font-weight:700}
-  .people ha-icon{--mdc-icon-size:18px}
-  .people .pc small{font-weight:700;color:var(--fg-3);font-size:inherit}
-  .people + .alarm{margin-left:calc(8px - var(--navgap))}
   .alarm{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;padding:0 16px;cursor:pointer;white-space:nowrap}
   .alarm ha-icon{--mdc-icon-size:17px}
   .alarm i{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.4;flex:none}
@@ -106,15 +101,15 @@ export const styles = css`
   .alarm.triggered i{background:#f27a5c;opacity:1;animation:blink .5s ease-in-out infinite}
   .alarm.unavailable i{opacity:.3}
   @keyframes blink{0%,100%{opacity:1;box-shadow:0 0 8px rgba(242,182,58,.8)}50%{opacity:.25;box-shadow:none}}
-  .time{align-items:center;justify-content:center;white-space:nowrap}
+  .time{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;white-space:nowrap;text-align:right;line-height:1.1}
   .time b{font-size:19px;font-weight:800;letter-spacing:-.4px}
-  .time small{font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--fg-3);margin-top:3px}
+  .time small{font-size:12px;font-weight:600;color:var(--fg-2)}
   .menu,.sbtn{display:none;width:46px;height:46px;border-radius:999px;background:rgba(255,255,255,.10);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 10px 30px rgba(0,0,0,.18);place-items:center;cursor:pointer;flex:none;color:#fff}
   .menu img,.sbtn img{width:18px;height:18px}
   .sbtn.on{background:rgba(255,255,255,.3)}
 
   /* ===== title block: eyebrow, greeting, one line, rotating notice; weather block on the right ===== */
-  .title{position:absolute;left:var(--pad);right:var(--pad);top:44%;transform:translateY(-50%);display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:end;gap:40px}
+  .title{position:absolute;left:var(--pad);right:var(--pad);top:calc(134px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:end;gap:40px}
   .title>*{animation:upT .6s var(--ease) both;animation-delay:.1s}
   .title .tl{min-width:0}
   @media (min-width:901px){ .title{transition:translate .25s var(--ease)} .title.editing{translate:0 -52px} }   /* room for the edit toolbar above the strip (translate stacks with the transform rules) */
@@ -147,17 +142,17 @@ export const styles = css`
   .ticker ha-icon{--mdc-icon-size:18px}
   .ticker img.ico{width:18px;height:18px}
   .wx{text-align:right;padding-bottom:6px;cursor:pointer;animation-name:upT;animation-delay:.25s}
-  .wx .big{display:flex;align-items:flex-start;justify-content:flex-end;gap:6px}
-  .wx .big img.ico,.wx .big ha-icon{width:52px;height:52px;--mdc-icon-size:52px;margin-top:6px;opacity:.95}
+  .wx .big{display:flex;align-items:flex-start;justify-content:flex-end;gap:5px}
+  .wx .big img.ico,.wx .big ha-icon{width:42px;height:42px;--mdc-icon-size:42px;margin-top:5px;opacity:.95}
   .wxe{font-style:normal;display:inline-block;line-height:1}
-  .wx .big .wxe{font-size:46px;margin-top:9px}
+  .wx .big .wxe{font-size:37px;margin-top:7px}
   .card .i .wxe{font-size:32px;line-height:36px}
-  .wx .t{font-size:72px;font-weight:500;letter-spacing:-3px;line-height:1}
-  .wx .t sup{font-size:28px;font-weight:600;vertical-align:top;margin-left:2px;line-height:1.6}
+  .wx .t{font-size:58px;font-weight:500;letter-spacing:-2.4px;line-height:1}
+  .wx .t sup{font-size:22px;font-weight:600;vertical-align:top;margin-left:2px;line-height:1.6}
   .wx .cnd{font-size:15px;font-weight:600;color:var(--fg-2);margin-top:2px}
   .wx .hl{font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--fg-3);margin-top:4px}
   /* one glass bar: the next hours, then tomorrow behind a divider */
-  .wx .big .wxi{margin-top:6px}
+  .wx .big .wxi{margin-top:5px}
   .wx .wbar{display:inline-flex;margin-top:16px;padding:10px 6px;border-radius:var(--r);background:rgba(255,255,255,.10);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);text-align:center}
   .wx .wbar div{width:52px;font-size:12px;font-weight:600;color:var(--fg-2)}
   .wx .wbar div .wxi{display:block;margin:5px auto}
@@ -167,15 +162,16 @@ export const styles = css`
   @media (max-width:1100px){ .wx .wbar{display:none} }
 
   /* ===== card strip ===== */
-  .strip{position:absolute;left:var(--pad);right:0;bottom:85px;display:flex;gap:var(--card-gap);overflow-x:auto;scroll-snap-type:none;scrollbar-width:none;padding:6px 0}
+  /* two rows of cards, filled top to bottom, scrolling sideways; --sb = distance to the bottom edge */
+  .strip{position:absolute;left:var(--pad);right:0;bottom:calc(var(--sb) - 6px);display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,var(--card-h));grid-auto-columns:max-content;gap:var(--card-gap);overflow-x:auto;scroll-snap-type:none;scrollbar-width:none;padding:6px 0}
   @media (pointer:coarse){ .strip{scroll-snap-type:x proximity} }
   .strip::-webkit-scrollbar{display:none}
   /* soft shadows on the row's edges: right always, left once scrolled */
-  .sfade{position:absolute;bottom:85px;height:calc(var(--card-h) + 12px);width:64px;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s}
+  .sfade{position:absolute;bottom:calc(var(--sb) - 6px);height:calc(var(--card-h) * 2 + var(--card-gap) + 12px);width:64px;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s}
   .sfade.r{right:0;background:linear-gradient(to left,rgba(0,0,0,.38),transparent);opacity:1}
   .sfade.l{left:var(--pad);background:linear-gradient(to right,rgba(0,0,0,.38),transparent)}
   .sfade.l.on{opacity:1}
-  .strip::after{content:"";flex:none;width:var(--pad)}
+  .strip::after{content:"";flex:none;width:var(--pad);grid-row:1 / -1}
   .strip.drag{cursor:grabbing;scroll-snap-type:none}
   /* layout: icon + corner text on top, name/state centred in what is left, caps line at the bottom */
   .card{flex:none;width:var(--card-w);height:var(--card-h);background:var(--card);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 12px 32px rgba(0,0,0,.18);--cp:22px;padding:var(--cp);display:grid;grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:max-content 1fr max-content max-content 1fr 28px;grid-template-areas:"i c" ". ." "n n" "s s" ". ." "l l";scroll-snap-align:start;position:relative;border-radius:var(--r);overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;animation:rise .55s var(--ease) both;transition:transform .25s var(--ease),background .25s,border-color .25s,padding .3s}
@@ -557,7 +553,8 @@ export const styles = css`
   .card.add .plus ha-icon{--mdc-icon-size:20px}
   .card.add b{font-size:11px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--fg-2)}
   /* edit mode: toolbar above the strip (hidden cards, add a card) */
-  .etools{position:absolute;left:var(--pad);bottom:calc(85px + var(--card-h) + 24px);z-index:3;display:flex;gap:8px}
+  :host(.editing){--sb:74px}   /* above the edit bar */
+  .etools{position:absolute;left:var(--pad);bottom:calc(var(--sb) + var(--card-h) * 2 + var(--card-gap) + 24px);z-index:3;display:flex;gap:8px}
   .etools button{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font:inherit;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .etools button ha-icon{--mdc-icon-size:17px}
   .etools button i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.9);color:#1d1d1f;font-size:11px;letter-spacing:0;display:inline-grid;place-items:center;margin-right:-6px}
@@ -639,7 +636,7 @@ export const styles = css`
 
   /* phone bar at the top (config.phoneNav "top"): search + menu buttons in the top bar, the room list as a left drawer, as in 3.0 */
   @media (max-width:900px){
-    .nav.topnav{grid-template-columns:minmax(0,1fr) max-content max-content max-content max-content}
+    .nav.topnav{grid-template-columns:minmax(0,1fr) max-content max-content max-content}
     .nav.topnav .sbtn,.nav.topnav .menu{display:grid}
     .nav.topnav .searchbar{position:absolute;top:calc(100% + 8px);left:0;right:0;transform:none;width:auto;animation:none;z-index:8}
     .nav.topnav.open .links{position:fixed;top:0;left:0;right:auto;bottom:0;width:260px;max-height:none;padding:calc(90px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 20px 30px;border-radius:0;gap:4px;background:rgba(28,28,32,.55);backdrop-filter:blur(28px) saturate(1.3);-webkit-backdrop-filter:blur(28px) saturate(1.3);border:0;border-right:1px solid var(--line);box-shadow:20px 0 60px rgba(0,0,0,.35);animation:none}
@@ -658,17 +655,12 @@ export const styles = css`
     :host(.in-card){position:relative;height:100%}
     :host{--pad:20px;--u:1px;--card-h:132px;position:fixed;inset:0;height:auto;max-height:none;overflow:hidden;overscroll-behavior:none;touch-action:none;display:flex;flex-direction:column}
     .strip,.page,.settings,.popup,.nav.open .links{touch-action:pan-y}
-    .nav{top:calc(20px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;height:46px;grid-column-gap:10px;animation:none}   /* hidden links and time take no column, so the pills end at the right padding */
+    .nav{top:calc(20px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));display:grid;grid-template-columns:minmax(0,1fr) max-content;height:46px;grid-column-gap:10px;animation:none}   /* hidden links and time take no column, so the pills end at the right padding */
     .nav > span:empty{display:none}
     .nav .links + *{margin-left:0}
     .nav.open .links .sep,.nav.open .links a.search{display:none}
     .logo{font-size:17px;flex:1;min-width:0}
-    @media (max-width:400px){.logo .bt{display:none}}   /* small phones: the pills need the room, the home mark stays */
     /* compact glass pills: count and status dot sit inside the pill, like on desktop (no badges on top) */
-    .people{justify-self:end;min-width:44px;padding:0 13px 0 12px;justify-content:center;gap:6px}
-    .people .pc{font-size:13px}
-    .people .pc small{display:none}
-    .people + .alarm{margin-left:0}
     .time{display:none}
     .alarm{min-width:44px;padding:0 13px 0 12px;justify-content:center;gap:7px}
     .alarm .al{display:none}
@@ -747,7 +739,7 @@ export const styles = css`
     .wx .t sup{font-size:16px;line-height:1.4}
     .wx .cnd{margin:0}
     .wx .hl{margin-top:2px}
-    .strip{position:static;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px;padding:4px var(--pad) calc(90px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));scroll-snap-type:none;scrollbar-width:none}
+    .strip{position:static;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-template-columns:1fr 1fr;align-content:start;gap:6px;padding:4px var(--pad) calc(90px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));scroll-snap-type:none;scrollbar-width:none}
     .strip::after{display:none}
     .etools{position:static;padding:8px var(--pad) 6px;flex:none}
     .etools button{height:34px;padding:0 14px 0 10px;font-size:10px}

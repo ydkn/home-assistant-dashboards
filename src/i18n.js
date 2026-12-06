@@ -17,9 +17,6 @@ export const locale = () => loc;
 /** Intl options for a time, with the user's 12/24-hour choice */
 export const timeOpts = opts => cycle ? { ...opts, hourCycle: cycle } : opts;
 
-// A room name inside a sentence ("Motion in the kitchen").
-export const inText = name => name.toLowerCase();
-
 /** one of two strings by count: tn(n, "{n} sensor", "{n} sensors") (#152) */
 export const tn = (n, one, many, vars = {}) => t(n === 1 ? one : many, { n, ...vars });
 export function t(key, vars) {
