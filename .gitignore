@@ -1,0 +1,5 @@
+node_modules/
+
+# local builds (npm run dev / watch / build:dev)
+build/
+dist-dev/

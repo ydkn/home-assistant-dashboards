@@ -10,6 +10,23 @@ on:
 permissions: {}
 
 jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      # a release tag must point at a commit whose dist/ matches the source (HACS reads it from the release commit)
+      - name: dist is up to date (release tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: git diff --exit-code -- dist/ydkn-dashboards.js || (echo "Run npm run build and commit dist/ydkn-dashboards.js before tagging" && exit 1)
+
   hacs:
     name: HACS validation
     runs-on: ubuntu-latest

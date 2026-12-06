@@ -1,0 +1,22 @@
+{
+  "name": "ydkn-dashboards",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ydkn dashboards: Home Assistant dashboard resources for the ydkn theme, including a room-first panel based on HaCasa Nova.",
+  "license": "MIT",
+  "repository": "github:ydkn/home-assistant-dashboards",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --local",
+    "build:dev": "node build.mjs --dev",
+    "watch": "node build.mjs --watch"
+  },
+  "dependencies": {
+    "lit": "^3.2.1"
+  },
+  "devDependencies": {
+    "@mdi/svg": "^7.4.47",
+    "esbuild": "^0.28.1"
+  }
+}
